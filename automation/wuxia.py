@@ -5,7 +5,6 @@ import requests
 import os
 from dotenv import load_dotenv
 
-from save_auth import AUTH_STATE_PATH
 
 load_dotenv() 
 
@@ -23,11 +22,11 @@ def run_wuxia_daily():
     try:
         with sync_playwright() as p:
             # Launch using the dedicated, pre-logged-in profile
-            browser = p.chromium.launch(channel="chrome", headless=True)
+            browser = p.chromium.launch(channel="chrome", headless=False)
             context = browser.new_context(storage_state=os.getenv("AUTH_STATE_PATH"))
             
             # Persistent contexts automatically open one blank page, so we use that one
-            page = context.pages()            
+            page = context.new_page()            
             print("Loading Wuxiaworld...")
             page.goto("https://www.wuxiaworld.com")
             
