@@ -11,3 +11,4 @@ task_log.txt
 
 # Secrets
 .env
+auth.json

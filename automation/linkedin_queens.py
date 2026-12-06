@@ -10,6 +10,7 @@ load_dotenv()
 
 LOCAL_PROFILE_PATH = os.getenv("LOCAL_PROFILE_PATH")
 DISCORD_WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL")
+AUTH_STATE_PATH = os.getenv("AUTH_STATE_PATH")
 
 
 
@@ -116,12 +117,11 @@ def place_crowns(page, winning_cords, grid_size):
 
 def main():
     with sync_playwright() as p:
-        context = p.chromium.launch_persistent_context(
-            user_data_dir=LOCAL_PROFILE_PATH,
-            channel="chrome",
-            headless=True)
+        browser = p.chromium.launch(channel="chrome", headless=True)
+        context = browser.new_context(storage_state=AUTH_STATE_PATH)
 
-        page = context.pages[0] if context.pages else context.new_page()
+
+        page = context.new_page()
         page.goto("https://www.linkedin.com/games/queens/?skipStartScreen=true")
         board, grid_size = scrape_queens_board(page)
         winning_cords= solve_queens(board)  
@@ -130,6 +130,7 @@ def main():
             discord_notification("Successfully solved the LinkedIn Queens puzzle and placed crowns!")
         else:
             discord_notification("Failed to solve the LinkedIn Queens puzzle.")
-        context.close()
+        context.storage_state(path=AUTH_STATE_PATH)
+        browser.close()
 if __name__ == "__main__":
     main()  
